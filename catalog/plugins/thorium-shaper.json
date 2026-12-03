@@ -1,1 +1,12 @@
+{
+  "id": "thorium-shaper",
+  "name": "Thorium Shaper",
+  "repo": "MELTDOWN-PLUGINS/Thorium",
+  "component": "ThoriumShaper",
+  "author": "MELTDOWN-PLUGINS",
+  "kind": "effect",
+  "style": "dynamics",
+  "summary": "MIDI-retriggerable sidechain shaper and ducking effect for MPC.",
+  "screenshot": "https://githubusercontent.com"
+}
 
