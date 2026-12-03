@@ -1,1 +1,12 @@
+{
+  "id": "thorium-trigger",
+  "name": "Thorium Trigger",
+  "repo": "MELTDOWN-PLUGINS/Thorium",
+  "component": "ThoriumTrigger",
+  "author": "MELTDOWN-PLUGINS",
+  "kind": "effect",
+  "style": "utility",
+  "summary": "MIDI trigger sender for driving Thorium Shaper ducking from kick or rhythm tracks.",
+  "screenshot": "https://githubusercontent.com"
+}
 
