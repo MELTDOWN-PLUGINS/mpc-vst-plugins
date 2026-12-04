@@ -1,12 +1,16 @@
 {
   "id": "thorium-shaper",
   "name": "Thorium Shaper",
+  "author": "Meltdown",
   "repo": "MELTDOWN-PLUGINS/Thorium",
-  "component": "ThoriumShaper",
-  "author": "MELTDOWN-PLUGINS",
+  "collection": "thorium",
   "kind": "effect",
+  "license": "MIT",
+  "summary": "Sample-accurate, click-free MIDI-triggered envelope shaper with 6 curves, dual trigger inputs, and 7 factory presets.",
   "style": "dynamics",
-  "summary": "MIDI-retriggerable sidechain shaper and ducking effect for MPC.",
-  "screenshot": "https://githubusercontent.com"
+  "tags": ["sidechain", "ducker", "envelope"],
+  "screenshot": "https://githubusercontent.com",
+  "asset_pattern": "thoriumshaper-*-mpc-sdk.zip"
 }
+
 
