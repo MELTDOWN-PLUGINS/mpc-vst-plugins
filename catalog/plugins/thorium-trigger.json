@@ -1,12 +1,16 @@
 {
   "id": "thorium-trigger",
   "name": "Thorium Trigger",
+  "author": "Meltdown",
   "repo": "MELTDOWN-PLUGINS/Thorium",
-  "component": "ThoriumTrigger",
-  "author": "MELTDOWN-PLUGINS",
+  "collection": "thorium",
   "kind": "effect",
+  "license": "MIT",
+  "summary": "Lock-free MIDI trigger bridge broadcasting drum and track hits across 8 internal buses to drive Thorium Shaper.",
   "style": "utility",
-  "summary": "MIDI trigger sender for driving Thorium Shaper ducking from kick or rhythm tracks.",
-  "screenshot": "https://githubusercontent.com"
+  "tags": ["midi", "sidechain", "trigger"],
+  "screenshot": "https://githubusercontent.com",
+  "asset_pattern": "thoriumtrigger-*-mpc-sdk.zip"
 }
+
 
