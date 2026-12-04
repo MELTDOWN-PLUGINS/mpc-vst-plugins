@@ -1,12 +1,9 @@
 {
   "id": "thorium",
-  "name": "Thorium",
-  "author": "MELTDOWN-PLUGINS",
+  "title": "Thorium",
+  "author": "Meltdown",
   "repo": "MELTDOWN-PLUGINS/Thorium",
-  "summary": "MIDI-retriggerable ducking and sidechain shaping suite for standalone MPC.",
-  "members": [
-    "thorium-shaper",
-    "thorium-trigger"
-  ]
+  "summary": "Sample-accurate, click-free MIDI-triggered volume shaping suite for standalone Akai MPC hardware.",
+  "screenshot": "https://githubusercontent.com"
 }
 
