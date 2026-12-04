@@ -114,8 +114,8 @@ it never approves, and a release can change after it ran, so item 9's re-check b
     `id` nor the `name` may take another author's plugin. A second port of the same plugin gets a distinct name and `id`
     (e.g. "OB-Xd by 3dthc"), or the existing author agrees to hand over their entry (#448, #453, #463). The `name` doesn't
     include "OpenMPC", because that reads as published by this project (#845).
-11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value) and
-    the plugin really needs MPC OS 3.10.1 or later: its README or `tested.json` says so. It only hides the card on older
+11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value; `"1.3"` or `"1.4"` on a Sample-only entry, where it means the Sample's firmware) and
+    the plugin really needs that MPC OS (or Sample firmware) or later: its README or `tested.json` says so. It only hides the card on older
     OS versions (`docs/CATALOG.md`), so a reviewer may approve it; ask the author if nothing supports it.
 
 ### C. Licence and contents (tier 2)
@@ -170,7 +170,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   item 9's re-check of the release and its SHA-256s. A **tier 1 update by the entry's own author** needs no maintainer:
   once someone else approves the head commit and `build` and `precheck` are green, the hourly `catalog-pr-bot.yml` merges it
   (`tools/catalog_pr_bot.py automerge`; it needs a maintainer's token in the `CATALOG_MERGE_TOKEN` secret, and only reports
-  without one).
+  without one). Each run's summary page lists what it merged, the tier 1 candidates still waiting (and on what), and the PRs
+  that are a maintainer's to merge. The pre-check marks as FAIL a PR that removes a maintainer-only field (`flags_reviewed`,
+  `devices` and so on): that usually means the author edited an older copy of the entry (#1328, 2026-12-02).
 - **Small fix needed:** request changes with the exact edit, for example a shorter summary that you counted. For an
   entry update on a branch in this repo you may push the fix yourself; never push to someone else's fork.
 - **No reply for 30 days:** close it with a note that it can be reopened at any time. `catalog-pr-bot.yml` does this daily

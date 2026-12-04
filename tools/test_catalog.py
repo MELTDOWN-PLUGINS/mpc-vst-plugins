@@ -1087,6 +1087,21 @@ class BuildTest(Base):
         cat2, _ = catalog_build.build([self.ENTRY], gh, os.path.join(self.tmp, "cache"), set())
         self.assertNotIn("min_os", cat2["plugins"][0])
 
+    def test_min_os_sample_firmware(self):
+        """A Sample-only entry's min_os is the Sample firmware ("1.3"/"1.4"); anything else keeps the MPC OS value."""
+        import catalog_site
+        sample = dict(self.ENTRY, devices=["mpc-sample"])
+        self.assertEqual(catalog_build.check_entry(dict(sample, min_os="1.4")), [])
+        self.assertEqual(catalog_build.check_entry(dict(sample, min_os="1.3")), [])
+        self.assertTrue(catalog_build.check_entry(dict(sample, min_os="1.5")))
+        self.assertTrue(catalog_build.check_entry(dict(sample, min_os="3.10.1")))
+        self.assertTrue(catalog_build.check_entry(dict(self.ENTRY, min_os="1.4")))   # not Sample-only: MPC OS values only
+        gh = FakeGitHub({"acme/test-synth": [self.rel("v1.0.0", 1)]}, {1: self.build("1.0.0")})
+        cat, _ = catalog_build.build([dict(sample, min_os="1.4")], gh, os.path.join(self.tmp, "cache"), set())
+        self.assertEqual(cat["plugins"][0]["min_os"], "1.4")
+        cat["plugins"][0]["distribution"] = "release"
+        self.assertEqual(catalog_site.tsv(cat, []).splitlines()[1].split("\t")[-1], "1.4")
+
     def test_build_keeps_good_versions_and_reports_bad(self):
         good, newer = self.build("1.0.0"), self.build("1.1.0")
         bad = self.tamper(self.build("1.2.0"), "portable/Acme - VST - Test Synth/test_synth.so", lambda d: d + b"x")
@@ -2080,6 +2095,15 @@ class PrBotTest(unittest.TestCase):
         d.update(kw)
         return d
 
+    def test_eligible_separates_never_from_waiting(self):
+        m = self.mr()
+        self.assertIsNone(self.b.eligible(m))
+        self.assertEqual(self.b.eligible(self.mr(files=[{"filename": "catalog/plugins/x.json", "status": "added"}])), "new entry (tier 2)")
+        self.assertEqual(self.b.eligible(self.mr(files=m["files"] * 2)), "2 files")
+        self.assertTrue(self.b.eligible(self.mr(new=dict(m["old"], repo="alice/y"))).startswith("tier 3"))
+        self.assertIn("merge conflict", "; ".join(self.b.automerge_reasons(self.mr(mergeable=False))))
+        self.assertIn("not worked out", "; ".join(self.b.automerge_reasons(self.mr(mergeable=None))))
+
     def test_automerge_only_a_tier1_update_by_the_owner_approved_on_head_with_green_ci(self):
         self.assertEqual(self.b.automerge_reasons(self.mr()), [])
         m = self.mr()
@@ -2707,6 +2731,42 @@ class InstallerTest(Base):
         self.assertEqual(len(e), 2)                                                 # replaced, not duplicated
         self.assertFalse(os.path.exists(os.path.join(self.legacy_root, "sdcard", "vst", "test_synth.so")))
         self.assertTrue([n for n in os.listdir(self.tmp) if n.startswith("MPC.settings.bak-")])
+
+    def stubbed(self, name, body, *args):
+        """install.sh with the command `name` replaced by a shell stub."""
+        d = os.path.join(self.tmp, "stub-" + name); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, name), "w", newline="\n") as f:
+            f.write("#!/bin/sh\n" + body + "\n")
+        os.chmod(os.path.join(d, name), 0o755)
+        saved = os.environ["PATH"]; os.environ["PATH"] = d + os.pathsep + saved
+        try:
+            return self.run_script("install.sh", *args)
+        finally:
+            os.environ["PATH"] = saved
+
+    def leftovers(self):
+        return [n for n in os.listdir(self.synths) if n.endswith((".new", ".old"))]
+
+    def test_a_drive_without_room_is_refused_before_anything_changes(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        so = os.path.join(self.synths, self.SKIN, "test_synth.so"); open(so, "wb").write(b"the installed one")
+        before = open(self.settings_path, "rb").read()
+        r = self.stubbed("df", "echo 'Filesystem 1024-blocks Used Available Capacity Mounted'; echo 'x 100 99 1 99% /'")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not enough free space", r.stderr)
+        self.assertEqual(open(so, "rb").read(), b"the installed one")
+        self.assertEqual(open(self.settings_path, "rb").read(), before)
+        self.assertEqual(self.leftovers(), [])
+        self.assertEqual(open(self.ctl_log).read().split()[-2:], ["stop", "start"])   # MPC is started again
+
+    def test_a_copy_that_fails_leaves_no_staged_folder(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        so = os.path.join(self.synths, self.SKIN, "test_synth.so"); open(so, "wb").write(b"the installed one")
+        for args in ((), ("-n",)):   # on its own, and as a batch caller (the Plugin Manager) runs it
+            r = self.stubbed("cp", 'for last; do :; done; mkdir -p "$last"; echo partial > "$last/partial"; echo "cp: No space left on device" >&2; exit 1', *args)
+            self.assertNotEqual(r.returncode, 0, args)
+            self.assertEqual(self.leftovers(), [], args)
+            self.assertEqual(open(so, "rb").read(), b"the installed one")
 
     def with_locations(self, *locs):
         """MPC.settings with a real SynthContentLocations block, CRLF like the device's."""
@@ -4149,6 +4209,12 @@ class PrecheckTest(Base):
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, bad, own)))
         html = lambda url: (200, "text/html", 10, None)
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, html, own)))
+
+    def test_removing_a_trust_field_fails_loudly(self):
+        (lvl, text), = self.pc.removed_trust_rows({"id": "x", "flags_reviewed": ["network"]}, {"id": "x"})
+        self.assertEqual(lvl, self.pc.FAIL); self.assertIn("removes `flags_reviewed`", text)
+        self.assertEqual(self.pc.removed_trust_rows(None, {"id": "x"}), [])
+        self.assertEqual(self.pc.removed_trust_rows({"id": "x"}, {"id": "x", "flags_reviewed": ["network"]}), [])
 
     def test_flag_rows_name_the_missing_flags_reviewed(self):
         f = {"x.so": {"network": ["socket"], "loads code at runtime": ["dlopen"]}}
