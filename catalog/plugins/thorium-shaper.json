@@ -9,7 +9,7 @@
   "summary": "Sample-accurate, click-free MIDI-triggered envelope shaper with 6 curves, dual trigger inputs, and 7 factory presets.",
   "style": "dynamics",
   "tags": ["sidechain", "ducker", "envelope"],
-  "screenshot":"https://githubusercontent.com",
+  "screenshot":"https://raw.githubusercontent.com/MELTDOWN-PLUGINS/Thorium/main/4%20ThoriumShaper%20MAIN%20overview.jpg",
   "asset_pattern": "thoriumshaper-*-mpc-sdk.zip"
 }
 
