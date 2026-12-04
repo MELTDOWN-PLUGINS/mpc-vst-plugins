@@ -9,7 +9,7 @@
   "summary": "Lock-free MIDI trigger bridge broadcasting drum and track hits across 8 internal buses to drive Thorium Shaper.",
   "style": "utility",
   "tags": ["midi", "sidechain", "trigger"],
-  "screenshot": "https://github.com/MELTDOWN-PLUGINS/Thorium/blob/65d25933bea96c46221954cd33c11f6a810a17bd/4%20ThoriumShaper%20MAIN%20overview.jpg?raw=true",
+  "screenshot": "https://github.com/MELTDOWN-PLUGINS/Thorium/blob/65d25933bea96c46221954cd33c11f6a810a17bd/2%20ThoriumTrigger%20routing%20overview.jpg?raw=true",
   "asset_pattern": "thoriumtrigger-*-mpc-sdk.zip"
 }
 
