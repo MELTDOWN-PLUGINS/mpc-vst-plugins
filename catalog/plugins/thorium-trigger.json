@@ -4,7 +4,7 @@
   "author": "Meltdown",
   "repo": "MELTDOWN-PLUGINS/Thorium",
   "collection": "thorium",
-  "kind": "effect",
+  "kind": "instrument",
   "license": "MIT",
   "summary": "Lock-free MIDI trigger bridge broadcasting drum and track hits across 8 internal buses to drive Thorium Shaper.",
   "style": "utility",
