@@ -10,7 +10,7 @@
   "style": "dynamics",
    "tags": ["midi", "sidechain", "trigger","drums"],
   "screenshot":"https://raw.githubusercontent.com/MELTDOWN-PLUGINS/Thorium/65d25933bea96c46221954cd33c11f6a810a17bd/4%20ThoriumShaper%20MAIN%20overview.jpg",
-  "asset_pattern": "thoriumshaper-*-mpc-*.zip"
+  "asset_pattern": "thoriumshaper-*-mpc-armv7.zip"
 }
 
 
